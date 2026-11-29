@@ -53,3 +53,4 @@ Clean clips for these slides are in `../renders/w04/clean/` and `../renders/w02/
 | Slide | Code | Function | What to change |
 |---|---|---|---|
 | "Interpolating a GAN" (clip GANInterpolation in `../renders/w08/clean/`, and the six-image strip) | `gan_interpolation.py` (needs NVIDIA's stylegan3 code and the `stylegan3-r-afhqv2-512x512.pkl` weights, not in this repo: see its docstring) | `line(z1, z2, n)`, `draw(G, z)`, `clip`, `strip`, `sheet` | `--sheet 0 32` to see other codes, then new `SEEDS`; `PSI = 1.0`: more variety and more odd animals; `ease=False` in `line`: constant speed, no pause at each code |
+| "The Gumbel softmax: a soft sample", "The KL term: use every code" (charts, no clip) | `gumbel_softmax.py` | `gumbel`, `soft_sample`, `kl_to_uniform` | `SEED = 3`: this draw picks code 2 (40% of draws); `TAUS = (5.0,)`: the weights flatten toward the uniform 0.25; the sampling check prints the argmax frequencies, which match q |
