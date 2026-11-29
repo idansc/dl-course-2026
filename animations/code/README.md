@@ -47,3 +47,9 @@ Clean clips for these slides are in `../renders/w04/clean/` and `../renders/w02/
 | "Batch normalization, step by step" (clip BatchNormSteps, `../w02_cnns.py`) | `batchnorm_steps.py` (data and split from `cifar_experiment.py`) | `mlp_bn`, `train`, `batch_norm_train`, `batch_norm_test` | `momentum=0.5` in `BatchNorm1d`: the running mean follows only the last few batches; a batch of 2 or 64: the batch statistics move away from / towards the running ones; `BatchNorm2d` after a conv layer: one mean and std per channel, over N × H × W |
 | "Plain vs residual on CIFAR-10" (chart, no clip) | `resnet_degradation.py` (data and split from `cifar_experiment.py`) | `Net(n, residual)`, `Block`, `run(n, residual, lr, epochs)` | `n=18` (110 layers); remove the batch norm from the plain nets; random crop + flip and 160 epochs for the paper's test errors |
 | "Count the parameters" (no clip) | `count_params.py` | `count(module)` | `nhead=8` or a 200-token input: same count; `nn.LSTM(12, 20, bias=False)`: 2,560; `nn.GRU(32, 64)`: three gates instead of four |
+
+## Lecture 7 (generative image models)
+
+| Slide | Code | Function | What to change |
+|---|---|---|---|
+| "Interpolating a GAN" (clip GANInterpolation in `../renders/w08/clean/`, and the six-image strip) | `gan_interpolation.py` (needs NVIDIA's stylegan3 code and the `stylegan3-r-afhqv2-512x512.pkl` weights, not in this repo: see its docstring) | `line(z1, z2, n)`, `draw(G, z)`, `clip`, `strip`, `sheet` | `--sheet 0 32` to see other codes, then new `SEEDS`; `PSI = 1.0`: more variety and more odd animals; `ease=False` in `line`: constant speed, no pause at each code |
