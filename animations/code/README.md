@@ -55,10 +55,17 @@ Clean clips for these slides are in `../renders/w04/clean/` and `../renders/w02/
 | "Interpolating a GAN" (clip GANInterpolation in `../renders/w08/clean/`, and the six-image strip) | `gan_interpolation.py` (needs NVIDIA's stylegan3 code and the `stylegan3-r-afhqv2-512x512.pkl` weights, not in this repo: see its docstring) | `line(z1, z2, n)`, `draw(G, z)`, `clip`, `strip`, `sheet` | `--sheet 0 32` to see other codes, then new `SEEDS`; `PSI = 1.0`: more variety and more odd animals; `ease=False` in `line`: constant speed, no pause at each code |
 | "The Gumbel softmax: a soft sample", "The KL term: use every code" (charts, no clip) | `gumbel_softmax.py` | `gumbel`, `soft_sample`, `kl_to_uniform` | `SEED = 3`: this draw picks code 2 (40% of draws); `TAUS = (5.0,)`: the weights flatten toward the uniform 0.25; the sampling check prints the argmax frequencies, which match q |
 
+## Lecture 9 (post-training: SFT and RLHF)
+
+| Slide | Code | Function | What to change |
+|---|---|---|---|
+| "SFT: the loss is on the answer tokens only", "KL is charged per token, the score at the end", "Advantage = reward to go − the critic’s guess", "Four 7B models: PPO needs 196 GB" (native slides; the numbers go to `data/post_training_examples.json`, which the deck build checks) | `post_training_examples.py` | `PROMPT`, `ANSWER`, `LOG_RATIO`, `RM_SCORE`, `VALUES`, `MODELS` | `BETA_PPO = 0.02` (AlpacaFarm's value): the KL costs shrink five-fold and the return becomes 0.8 − 0.032 = 0.768; `N = 70e9`: the four models need 1,960 GB |
+
 ## Lecture 10 (DPO, GRPO and reasoning)
 
 | Slide | Code | Function | What to change |
 |---|---|---|---|
+| "One DPO step: misranked pairs weigh more", "Kimi’s length reward: short wins if right" (native slides) | `post_training_examples.py` | `PAIRS`, `BETA_DPO`, `GROUP` | `BETA_DPO = 0.5`: the weights become 0.00 / 0.50 / 1.00, so a pair already ranked right stops counting; answer A right in `GROUP`: its length reward goes from 0 to +0.50 |
 | "All-right or all-wrong groups teach nothing" (native chart; a static copy in `figures/grpo_zero_signal.png`) | `grpo_zero_signal.py` | `advantages`, `no_signal`, `simulate` | `P_MARK = 0.95`: the marked share of groups with no signal goes from 0.43 to 0.66 (G = 8), and from 0.19 to 0.44 with G = 16; `ddof=1` in `advantages` (the sample std, torch.std's default): the 5-of-8 group gets +0.72 / −1.21 instead of +0.77 / −1.29 |
 | "Lean: checking every step" (no chart) | `lean_reward.lean` (paste into live.lean-lang.org) | `even_add_even`, the two proofs | make the claim false (`2 * m + 2 * n + 1 = 2 * k`): no `k` works, and Lean rejects every proof (reward 0) |
 | "Proving theorems with Lean" (chart) | `putnambench.py` | `RESULTS` | add a newer system as one more row (date, solved, total); the benchmark grew from 658 to 672 problems, so compare the trend, not small gaps |
