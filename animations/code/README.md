@@ -54,3 +54,11 @@ Clean clips for these slides are in `../renders/w04/clean/` and `../renders/w02/
 |---|---|---|---|
 | "Interpolating a GAN" (clip GANInterpolation in `../renders/w08/clean/`, and the six-image strip) | `gan_interpolation.py` (needs NVIDIA's stylegan3 code and the `stylegan3-r-afhqv2-512x512.pkl` weights, not in this repo: see its docstring) | `line(z1, z2, n)`, `draw(G, z)`, `clip`, `strip`, `sheet` | `--sheet 0 32` to see other codes, then new `SEEDS`; `PSI = 1.0`: more variety and more odd animals; `ease=False` in `line`: constant speed, no pause at each code |
 | "The Gumbel softmax: a soft sample", "The KL term: use every code" (charts, no clip) | `gumbel_softmax.py` | `gumbel`, `soft_sample`, `kl_to_uniform` | `SEED = 3`: this draw picks code 2 (40% of draws); `TAUS = (5.0,)`: the weights flatten toward the uniform 0.25; the sampling check prints the argmax frequencies, which match q |
+
+## Lecture 9 (post-training and reasoning)
+
+| Slide | Code | Function | What to change |
+|---|---|---|---|
+| "Lean: checking every step" (no chart) | `lean_reward.lean` (paste into live.lean-lang.org) | `even_add_even`, the two proofs | make the claim false (`2 * m + 2 * n + 1 = 2 * k`): no `k` works, and Lean rejects every proof (reward 0) |
+| "Proving theorems with Lean" (chart) | `putnambench.py` | `RESULTS` | add a newer system as one more row (date, solved, total); the benchmark grew from 658 to 672 problems, so compare the trend, not small gaps |
+| "Flow-GRPO: GRPO for image generators" (figure `figures/flow_grpo_toy_clean.png`; the same run as tutorial 11, section 9) | `flow_grpo_toy.py` | `sde_step`, `step_logprobs`, `flow_grpo`, `grpo_loss` | `--beta 0`: prompt-following still reaches 1.00, but on-mode falls from 0.95 to 0.87 (samples leave the data and stay in the prompted mode's region, which the reward cannot tell apart); `0.2` instead of `0.5` random labels in `train_flow`: the model starts at 0.8 + 0.2/8 = 0.825 |
