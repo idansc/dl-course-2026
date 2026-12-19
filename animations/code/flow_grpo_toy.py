@@ -174,7 +174,8 @@ AXES = [[0.02, 0.021, 0.46, 0.958], [0.52, 0.021, 0.46, 0.958]]   # [left, botto
 
 
 def figure(before, after, path, clean=False):
-    """Left: 16 SDE samples (blue) and the ODE sample (black) from one noise, prompt 0. Right: 400 ODE samples for
+    """Left: 16 SDE samples (blue) and the ODE sample (black) from one noise, prompt 0; the star marks the prompted
+    mode, and the SDE paths that land there (reward 1) are solid, the rest faded. Right: 400 ODE samples for
     prompt 0 before (grey) and after (orange) Flow-GRPO. clean=True: no titles or legend (the slide's own text), fixed
     axes AXES so that data (x, y) sits at figure fraction (l + w (x + LIM) / (2 LIM), b + h (y + LIM) / (2 LIM))."""
     blue, orange, grey = "#4472C4", "#ED7D31", "#C9C9C9"
@@ -195,16 +196,19 @@ def figure(before, after, path, clean=False):
         a.set(xlim=(-LIM, LIM), ylim=(-LIM, LIM), xticks=[], yticks=[]); a.set_aspect("equal")
         for s in a.spines.values():
             s.set_visible(False)
+    hit = (nearest_mode(tr[:, -1]) == 0).tolist()  # SDE samples that land in the prompted mode (reward 1): solid
     for k in range(16):
-        ax[0].plot(*tr[k].T, c=blue, lw=0.7, alpha=0.25)
-        ax[0].scatter(*tr[k, -1], s=40, c=blue, edgecolors="white", linewidths=0.8, zorder=3)
+        ax[0].plot(*tr[k].T, c=blue, lw=1.2 if hit[k] else 0.6, alpha=0.7 if hit[k] else 0.18, zorder=2 if hit[k] else 1)
+        ax[0].scatter(*tr[k, -1], s=40, c=blue, alpha=1 if hit[k] else 0.4, edgecolors="white", linewidths=0.8,
+                      zorder=3)
     ax[0].plot(*ode[:-1].T, c="k", lw=2.2, zorder=4)
     ax[0].annotate("", xy=tuple(ode[-1].tolist()), xytext=tuple(ode[-4].tolist()),
                    arrowprops=dict(arrowstyle="-|>", color="k", lw=2.2, mutation_scale=18), zorder=4)
     ax[0].scatter(*z[0], s=70, c="k", marker="o", zorder=5)
     ax[1].scatter(*xb.T, s=7, c="#7F7F7F", label="before RL", zorder=1)
     ax[1].scatter(*xa.T, s=7, c=orange, label="after Flow-GRPO", zorder=2)
-    ax[1].scatter(*CENTERS[0], marker="*", s=260, c="k", zorder=3)
+    for a in ax:                                       # the prompted mode, on top of the samples
+        a.scatter(*CENTERS[0], marker="*", s=300, c="k", edgecolors="white", linewidths=1.2, zorder=6)
     if not clean:
         ax[0].set_title("one noise $x_0$:  ODE (black), SDE (blue)", fontsize=13)
         ax[1].legend(loc="lower left", fontsize=11, frameon=False, markerscale=2.5)
@@ -213,7 +217,7 @@ def figure(before, after, path, clean=False):
     path.parent.mkdir(exist_ok=True)
     fig.savefig(path, dpi=200, bbox_inches=None if clean else "tight")
     plt.close(fig)
-    return (nearest_mode(xb) == 0).float().mean().item(), (nearest_mode(xa) == 0).float().mean().item()
+    return (nearest_mode(xb) == 0).float().mean().item(), (nearest_mode(xa) == 0).float().mean().item(), sum(hit)
 
 
 if __name__ == "__main__":
@@ -231,9 +235,11 @@ if __name__ == "__main__":
     out = {"beta": args.beta, "before": {"follows": f0, "on_mode": o0, "spread": spread(before)},
            "after": {"follows": f1, "on_mode": o1, "spread": spread(after)}, "log": log}
     if args.beta == 0.04:
-        b, a = figure(before, after, HERE / "figures" / "flow_grpo_toy.png")
+        b, a, n_hit = figure(before, after, HERE / "figures" / "flow_grpo_toy.png")
         figure(before, after, HERE / "figures" / "flow_grpo_toy_clean.png", clean=True)
         out["figure_share_in_mode0"] = {"before": b, "after": a}
+        out["figure_sde_hits"] = {"of": 16, "in_prompted_mode": n_hit}
+        print(f"figure, left: {n_hit} of 16 SDE samples from one noise land in the prompted mode (solid paths)")
         out["clean_figure"] = {"inches": [FIG_W, FIG_H], "axes": AXES, "lim": LIM}
         print(f"figure: {b:.2f} -> {a:.2f} of 400 samples in the prompted mode; saved figures/flow_grpo_toy.png and "
               f"figures/flow_grpo_toy_clean.png (the slide's, no text)")
