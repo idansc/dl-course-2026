@@ -60,6 +60,7 @@ Clean clips for these slides are in `../renders/w04/clean/` and `../renders/w02/
 | Slide | Code | Function | What to change |
 |---|---|---|---|
 | "SFT: the loss is on the answer tokens only", "KL is charged per token, the score at the end", "Advantage = reward to go − the critic’s guess", "Four 7B models: PPO needs 196 GB" (native slides; the numbers go to `data/post_training_examples.json`, which the deck build checks) | `post_training_examples.py` | `PROMPT`, `ANSWER`, `LOG_RATIO`, `RM_SCORE`, `VALUES`, `MODELS` | `BETA_PPO = 0.02` (AlpacaFarm's value): the KL costs shrink five-fold and the return becomes 0.8 − 0.032 = 0.768; `N = 70e9`: the four models need 1,960 GB |
+| "Labeling pay spans two orders of magnitude" (native chart; a static copy in `figures/labeler_pay.png`; the bar ends go to `data/labeler_pay.json`, which the deck build checks) | `labeler_pay.py` | `ROWS`, `AXIS`, `x_of` | add a reported range as one more row of `ROWS` (label, low, high, source): the printout gives its bar ends in inches and the new top-over-bottom ratio (now 125 / 1.32 = 94.7) |
 
 ## Lecture 10 (DPO, GRPO and reasoning)
 
