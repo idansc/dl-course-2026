@@ -5,7 +5,8 @@ Lecture 9
       One (prompt, answer) pair in the Tülu 3 chat template, '<|user|>\\n ... \\n<|assistant|>\\n ... <eos>'. The loss
       mask is 0 on the prompt's tokens and 1 on the answer's (Llama 2: "zero-out the loss on tokens from the user
       prompt, so as a result, we backpropagate only on answer tokens"). Words stand for tokens here.
-  'KL is charged per token, the score at the end'
+Lecture 10
+  'KL per token, the score at the end'
       RLHF's PPO reward for one 4-token answer: every token pays -beta * log(pi_theta / pi_ref), the KL penalty's
       one-sample estimate at that token, and the last token also gets the reward model's score (AlpacaFarm's
       implementation, as CS336 lecture 16 shows it). beta = 0.1 here, to make the costs visible; AlpacaFarm used
@@ -19,7 +20,6 @@ Lecture 9
       gradient, 4 + 4 FP32 Adam moments), 2 bytes to only run a model (BF16 weights). PPO trains the policy and the
       value model and runs the reward and reference models; all four 7B here. pi_old costs no copy: its
       log-probabilities are computed once, during the rollout.
-Lecture 10
   'One DPO step: misranked pairs weigh more'
       DPO's implicit reward r_hat(y) = beta * log(pi_theta(y|x) / pi_ref(y|x)), loss = -log sigma(r_hat_w - r_hat_l),
       and its gradient -beta * sigma(r_hat_l - r_hat_w) * (grad log pi(y_w|x) - grad log pi(y_l|x)): every pair
