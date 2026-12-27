@@ -101,7 +101,7 @@ if __name__ == "__main__":
     ax.plot(x[:-1], y[:-1], color="#9CA3AF", lw=1.2)
     ax.scatter(x[:8], y[:8], color="#2E6DA4", zorder=3)
     ax.scatter(x[8:], y[8:], color="#7C3AED", zorder=3)
-    below = {"GPT-4.5": (6, -11), "GPT-5 / 5.1": (-18, -14)}
+    below = {"GPT-4 Turbo": (-24, -14), "GPT-4.5": (6, -11), "GPT-5 / 5.1": (-18, -14)}
     for (m, *_), a, b in zip(LOSS, x, y):
         ax.annotate(m, (a, b), textcoords="offset points", xytext=below.get(m, (5, 5)), fontsize=8)
     talk = 2024 + 11 / 12 + 13 / 365
